@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grade Checker</title>
+  <style>
+    body { font-family: system-ui, Arial; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    h1 { margin-bottom: 8px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+    .row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    label { font-size: 12px; color: #555; display: block; margin-bottom: 6px; }
+    input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+    button { margin-top: 14px; padding: 12px 14px; border: 0; border-radius: 10px; font-size: 16px; cursor: pointer; }
+    .result { margin-top: 14px; padding: 12px; border-radius: 10px; background: #f6f6f6; }
+  </style>
+</head>
+<body>
+  <h1>Grade Checker</h1>
+  <p>Enter up to 7 grades (0–100).</p>
+
+  <div class="card">
+    <div class="row">
+      <div><label>1</label><input id="g1" type="number" min="0" max="100"></div>
+      <div><label>2</label><input id="g2" type="number" min="0" max="100"></div>
+      <div><label>3</label><input id="g3" type="number" min="0" max="100"></div>
+      <div><label>4</label><input id="g4" type="number" min="0" max="100"></div>
+      <div><label>5</label><input id="g5" type="number" min="0" max="100"></div>
+      <div><label>6</label><input id="g6" type="number" min="0" max="100"></div>
+      <div><label>7</label><input id="g7" type="number" min="0" max="100"></div>
+    </div>
+
+    <button id="checkBtn">Check</button>
+    <div id="out" class="result" style="display:none;"></div>
+  </div>
+
+  <script>
+    function getGrades() {
+      const ids = ["g1","g2","g3","g4","g5","g6","g7"];
+      return ids
+        .map(id => document.getElementById(id).value.trim())
+        .filter(v => v !== "")
+        .map(v => Number(v));
+    }
+
+    function letterGrade(avg) {
+      if (avg >= 90) return "A";
+      if (avg >= 80) return "B";
+      if (avg >= 70) return "C";
+      if (avg >= 60) return "D";
+      return "F";
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      const out = document.getElementById("out");
+      const grades = getGrades();
+
+      if (grades.length === 0) {
+        out.style.display = "block";
+        out.textContent = "Enter at least one grade.";
+        return;
+      }
+
+      if (grades.some(g => isNaN(g) || g < 0 || g > 100)) {
+        out.style.display = "block";
+        out.textContent = "Grades must be between 0 and 100.";
+        return;
+      }
+
+      const avg = grades.reduce((a,b) => a + b, 0) / grades.length;
+      const letter = letterGrade(avg);
+
+      let message;
+      if (letter === "A" || letter === "B") {
+        message = "Keep it going!";
+      } else if (letter === "C") {
+        message = "You’re close — push a little more.";
+      } else {
+        message = "Time to lock in.";
+      }
+
+      out.style.display = "block";
+      out.innerHTML = `
+        <strong>Average:</strong> ${avg.toFixed(1)}<br>
+        <strong>Letter Grade:</strong> ${letter}<br>
+        <strong>Message:</strong> ${message}
+      `;
+    });
+  </script>
+</body>
+</html>
